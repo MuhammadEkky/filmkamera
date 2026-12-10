@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141210">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141210'/%3E%3Ccircle cx='32' cy='32' r='19' fill='%23ff7a2f' stroke='%23f1e9da' stroke-width='6'/%3E%3C/svg%3E">
+<title>Gulung · Kamera Film</title>
+<style>
+:root{--bg:#141210;--body:#221e1a;--line:#3a332c;--ink:#f1e9da;--mute:#a2978a;--accent:#ff7a2f}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif;min-height:100dvh}
+button,select{font:inherit;color:inherit;background:var(--body);border:1px solid var(--line);border-radius:10px;padding:9px 12px;cursor:pointer}
+button:disabled,select:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.app{max-width:460px;margin:auto;padding:14px 14px 28px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font:800 22px/1 ui-monospace,monospace;letter-spacing:.18em}
+h1 i{color:var(--accent);font-style:normal}
+.finder{position:relative;aspect-ratio:3/4;background:#000;border:10px solid var(--body);border-radius:22px;overflow:hidden;margin:12px 0}
+#view{width:100%;height:100%;object-fit:cover;display:block}
+.msg{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;padding:24px;color:var(--mute)}
+.count{position:absolute;inset:0;display:grid;place-items:center;font:800 90px ui-monospace,monospace;pointer-events:none;text-shadow:0 2px 12px #000}
+#flashfx{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9}
+.counter{font:700 18px ui-monospace,monospace;color:var(--accent)}
+.films{display:flex;gap:8px;overflow-x:auto;padding:12px 0}
+.film{flex:0 0 92px;text-align:left;padding:0;overflow:hidden}
+.film b{display:block;height:8px;background:var(--c)}
+.film span{display:block;padding:7px 8px;font-size:12px}
+.film small{display:block;color:var(--mute);font-size:10px}
+.film[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.shoot{margin:6px 0 14px}
+.shutter{width:78px;height:78px;border-radius:50%;background:var(--accent);border:6px solid var(--ink)}
+.shutter:active{transform:scale(.93)}
+.side{width:92px;font-size:13px}
+.opts{justify-content:center;flex-wrap:wrap;font-size:13px}
+.opts button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+dialog{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;width:min(94vw,520px);max-height:90dvh;padding:14px}
+dialog::backdrop{background:#000c}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.grid button{padding:4px;background:#0a0908;border-radius:4px}
+.grid img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+#big{width:100%;max-height:68dvh;object-fit:contain;margin:12px 0}
+.develop{animation:dev 3s ease-out both}
+@keyframes dev{from{filter:brightness(.05) sepia(1) contrast(2)}60%{filter:brightness(.7) sepia(.7)}to{filter:none}}
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px;margin-right:6px}
+.opts button,.opts select{padding:8px 9px}.opts .ic{margin-right:4px}
+.app{padding-top:10px}
+.top{background:linear-gradient(#e8e4dc,#b9b3a8 55%,#9d978c);color:#1d1a16;border-radius:18px 18px 4px 4px;padding:10px 14px;box-shadow:inset 0 1px #fff,0 3px 0 #6f6a61}
+.brand{text-align:center}.brand small{font:10px ui-monospace,monospace;letter-spacing:.12em}
+.wheel{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:#17140f;border:5px solid #8a8479;overflow:hidden}
+#counter{display:flex;flex-direction:column;align-items:center;font:700 18px/1 ui-monospace,monospace;color:#f1e9da}
+#counter small{font-size:10px;color:var(--accent)}
+#num.spin{animation:spin .35s ease-out}
+@keyframes spin{from{transform:translateY(-22px);opacity:0}}
+.deco{display:flex;align-items:center;gap:8px;width:62px;justify-content:flex-end}
+.lamp{width:16px;height:24px;border-radius:4px;border:2px solid #6f6a61;background:repeating-linear-gradient(90deg,#fff 0 2px,#cfd6da 2px 4px)}
+.lens{width:34px;height:34px;border-radius:50%;border:4px solid #26221d;background:radial-gradient(circle at 35% 30%,#9bb8d8,#1c2a44 30%,#05070c 70%)}
+.leather{margin-top:3px;margin-bottom:10px;padding:14px;border-radius:4px 4px 18px 18px;background:radial-gradient(#3a302a 1px,transparent 1.6px) 0 0/6px 6px,#251f1b}
+.finder{width:min(74%,30dvh);margin:0 auto;border:9px solid #0c0b09;border-radius:14px;box-shadow:0 0 0 3px #a8a298,inset 0 0 20px #000}
+.finder::after{content:"";position:absolute;inset:14px;border:1px solid #fff7;border-radius:6px;pointer-events:none}
+.msg{z-index:1;padding:14px;font-size:13px}
+.lever{display:block;text-align:center;margin-top:12px;font:11px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.lever input{-webkit-appearance:none;appearance:none;display:block;width:100%;height:34px;margin-top:5px;border-radius:17px;background:#0c0b09;border:1px solid #6f6a61;touch-action:none;cursor:grab}
+.lever input::-webkit-slider-thumb{-webkit-appearance:none;width:62px;height:30px;border-radius:15px;background:repeating-linear-gradient(90deg,#e8e4dc 0 3px,#8a8479 3px 6px)}
+.lever input::-moz-range-thumb{width:62px;height:30px;border:0;border-radius:15px;background:repeating-linear-gradient(90deg,#e8e4dc 0 3px,#8a8479 3px 6px)}
+.lever.need{color:var(--accent)}.lever.need input{border-color:var(--accent)}
+.lever.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shutter{box-shadow:0 0 0 4px #8a8479,0 5px 0 4px #4d4941}
+.shutter.locked{background:#7a5a47}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div class="wheel"><span id="counter" aria-live="polite"><b id="num">00</b><small id="max">/24</small></span></div>
+    <div class="brand"><h1>GULUNG<i>.</i></h1><small>35mm · f/2.8</small></div>
+    <div class="deco" aria-hidden="true"><span class="lamp"></span><span class="lens"></span></div>
+  </header>
+  <div class="leather">
+  <div class="finder">
+    <canvas id="view" width="480" height="640" aria-label="Jendela bidik"></canvas>
+    <div class="msg" id="msg"><p id="msgtext">Nyalakan kamera untuk mulai memotret.</p><button id="start">Nyalakan kamera</button></div>
+    <div class="count" id="countdown"></div>
+  </div>
+  <label class="lever" id="leverbox"><span id="hint">Siap jepret</span><input type="range" id="wind" min="0" max="100" value="0" aria-label="Tuas kokang, geser ke kanan"></label>
+  </div>
+  <div class="row opts">
+    <button id="flash" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Flash</button>
+    <button id="timer" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>3 dtk</button>
+    <button id="stamp" aria-pressed="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Tanggal</button>
+    <select id="size" aria-label="Isi roll"><option value="12">12 foto</option><option value="24" selected>24 foto</option><option value="36">36 foto</option></select>
+  </div>
+  <div class="films" id="films"></div>
+  <div class="row shoot">
+    <button class="side" id="album"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 8h4M3 12h18M3 16h4M17 8h4M17 16h4"/></svg>Album</button>
+    <button class="shutter" id="shutter" aria-label="Jepret"></button>
+    <button class="side" id="flip"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/></svg>Balik</button>
+  </div>
+  <div class="row opts">
+    <button id="develop"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 15h9"/></svg>Cuci film sekarang</button>
+    <button id="import"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>Pakai foto galeri</button>
+    <input type="file" id="file" accept="image/*" hidden>
+  </div>
+</main>
+
+<dialog id="gallery">
+  <div class="row"><strong>Album</strong><button data-close>Tutup</button></div>
+  <p id="empty" style="color:var(--mute);margin-top:12px">Belum ada foto. Habiskan satu roll atau cuci film dulu.</p>
+  <div class="grid" id="grid"></div>
+</dialog>
+<dialog id="detail">
+  <div class="row"><span id="info"></span><button data-close>Tutup</button></div>
+  <img id="big" alt="Foto hasil cuci">
+  <div class="row"><button id="del">Hapus</button><button id="save">Simpan / Bagikan</button></div>
+</dialog>
+<div id="flashfx"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+// c: kontras, s: saturasi, f: hitam pudar, r/g/b: keseimbangan warna
+const FILMS = [
+  {id:'senja',  name:'Senja 200', note:'hangat',        col:'#f2a23a', c:1.08,s:1.15,f:14,r:1.10,g:1.01,b:.86,grain:14,vig:.35},
+  {id:'teluk',  name:'Teluk 400', note:'sejuk',         col:'#3aa6b9', c:1.05,s:.92, f:18,r:.92, g:1.02,b:1.12,grain:18,vig:.30},
+  {id:'hutan',  name:'Hutan 100', note:'hijau pekat',   col:'#5d8c4a', c:1.15,s:1.18,f:8, r:.96, g:1.06,b:.94,grain:10,vig:.30},
+  {id:'pesta',  name:'Pesta 800', note:'sekali pakai',  col:'#e0486b', c:1.22,s:1.25,f:10,r:1.08,g:.98,b:.96,grain:28,vig:.55,leak:true},
+  {id:'pudar',  name:'Pudar 90',  note:'90-an',         col:'#c9a98a', c:.88, s:.78, f:34,r:1.05,g:1.0, b:.94,grain:16,vig:.20},
+  {id:'arang',  name:'Arang 400', note:'hitam putih',   col:'#999',    c:1.28,s:0,   f:6, r:1,   g:1,   b:1,  grain:30,vig:.45}
+];
+const view = $('view'), vctx = view.getContext('2d', {willReadFrequently:true});
+const video = Object.assign(document.createElement('video'), {muted:true, playsInline:true});
+let film = FILMS[0], facing = 'environment', stream = null, busy = false;
+let flash = false, timer = false, stamp = true, photos = [], current = null;
+let roll = {id:Date.now(), size:24};
+let wound = true, actx = null;
+
+// suara dibuat langsung dengan WebAudio, tanpa file
+function noise(at, dur, freq, vol){
+  try{
+    actx ||= new (window.AudioContext || window.webkitAudioContext)();
+    actx.resume();
+    const n = Math.ceil(actx.sampleRate*dur), buf = actx.createBuffer(1, n, actx.sampleRate), d = buf.getChannelData(0);
+    for(let i=0;i<n;i++) d[i] = (Math.random()*2-1)*(1-i/n)**3;
+    const src = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
+    src.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq; g.gain.value = vol;
+    src.connect(f).connect(g).connect(actx.destination); src.start(actx.currentTime+at);
+  }catch(e){}
+}
+const clickSound = () => { noise(0,.04,2500,1); noise(.09,.05,1400,.8); };
+const windSound = () => { for(let i=0;i<9;i++) noise(i*.045,.03,3200,.5); };
+
+/* ---------- penyimpanan (IndexedDB, cadangan: memori) ---------- */
+let db = null;
+const openDB = () => new Promise(res => {
+  try{
+    const q = indexedDB.open('gulung', 1);
+    q.onupgradeneeded = () => q.result.createObjectStore('p', {keyPath:'id'});
+    q.onsuccess = () => res(q.result);
+    q.onerror = () => res(null);
+  }catch(e){ res(null); }
+});
+const store = fn => new Promise(res => {
+  if(!db) return res(false);
+  const t = db.transaction('p','readwrite'); fn(t.objectStore('p'));
+  t.oncomplete = () => res(true); t.onabort = () => res(false);
+});
+const put = async p => { if(!await store(s => s.put(p)) && db) alert('Penyimpanan penuh. Foto ini hilang kalau halaman ditutup, segera simpan.'); };
+const savePrefs = () => { try{ localStorage.setItem('gulung', JSON.stringify({roll, film:film.id, wound})); }catch(e){} };
+
+/* ---------- efek film ---------- */
+function develop(ctx, w, h, f){
+  const img = ctx.getImageData(0,0,w,h), d = img.data;
+  const lut = [f.r,f.g,f.b].map(m => Uint8ClampedArray.from({length:256}, (_,v) => {
+    const x = ((v/255 - .5)*f.c + .5)*255*m;
+    return f.f + Math.max(0, Math.min(255,x))*(255-f.f)/255;
+  }));
+  for(let i=0;i<d.length;i+=4){
+    const l = .299*d[i] + .587*d[i+1] + .114*d[i+2];
+    const n = (Math.random()-.5)*f.grain*2;
+    for(let k=0;k<3;k++) d[i+k] = lut[k][Math.max(0,Math.min(255, l+(d[i+k]-l)*f.s)) | 0] + n;
+  }
+  ctx.putImageData(img,0,0);
+  const g = ctx.createRadialGradient(w/2,h/2,Math.min(w,h)*.35, w/2,h/2,Math.hypot(w,h)/2);
+  g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,`rgba(0,0,0,${f.vig})`);
+  ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+}
+function lightLeak(ctx,w,h){
+  const x = Math.random()<.5 ? 0 : w, y = Math.random()*h;
+  const g = ctx.createRadialGradient(x,y,0,x,y,w*.8);
+  g.addColorStop(0,'rgba(255,110,30,.75)'); g.addColorStop(1,'rgba(255,40,0,0)');
+  ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+  ctx.globalCompositeOperation = 'source-over';
+}
+function dateStamp(ctx,w,h){
+  const t = new Date(), p = n => String(n).padStart(2,'0');
+  ctx.font = `bold ${Math.round(w*.045)}px ui-monospace,monospace`;
+  ctx.textAlign = 'right'; ctx.fillStyle = '#ff8a1f'; ctx.shadowColor = '#ff4d00'; ctx.shadowBlur = w*.01;
+  ctx.fillText(`'${p(t.getFullYear()%100)} ${p(t.getMonth()+1)} ${p(t.getDate())}`, w*.94, h*.95);
+  ctx.shadowBlur = 0;
+}
+// gambar sumber ke canvas dengan potongan 3:4 di tengah
+function cover(ctx, src, sw, sh, w, h, mirror){
+  const s = Math.max(w/sw, h/sh), cw = w/s, ch = h/s;
+  ctx.save();
+  if(mirror){ ctx.translate(w,0); ctx.scale(-1,1); }
+  ctx.drawImage(src, (sw-cw)/2, (sh-ch)/2, cw, ch, 0, 0, w, h);
+  ctx.restore();
+}
+
+/* ---------- kamera ---------- */
+async function startCamera(){
+  stopCamera();
+  try{
+    stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:facing, width:{ideal:1920}, height:{ideal:1440}}, audio:false});
+    video.srcObject = stream; await video.play();
+    $('msg').hidden = true;
+  }catch(e){
+    stopCamera();
+    $('msg').hidden = false;
+    $('msgtext').textContent = 'Kamera tidak bisa dibuka. Izinkan akses kamera dan buka lewat https atau localhost. Sementara itu bisa "Pakai foto galeri".';
+  }
+}
+function stopCamera(){ stream?.getTracks().forEach(t => t.stop()); stream = null; }
+let last = 0;
+function loop(t){
+  requestAnimationFrame(loop);
+  if(t - last < 66 || !stream || !video.videoWidth) return;
+  last = t;
+  cover(vctx, video, video.videoWidth, video.videoHeight, 480, 640, facing==='user');
+  develop(vctx, 480, 640, film);
+}
+
+/* ---------- memotret ---------- */
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const inRoll = () => photos.filter(p => p.roll===roll.id && !p.done);
+
+async function expose(src, sw, sh, mirror){
+  const w = Math.min(1440, Math.round(Math.min(sw, sh*.75))), h = Math.round(w*4/3);
+  const c = Object.assign(document.createElement('canvas'), {width:w, height:h});
+  const ctx = c.getContext('2d', {willReadFrequently:true});
+  cover(ctx, src, sw, sh, w, h, mirror);
+  develop(ctx, w, h, film);
+  if(film.leak && Math.random()<.5) lightLeak(ctx,w,h);
+  if(stamp) dateStamp(ctx,w,h);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .92));
+  const p = {id:Date.now(), roll:roll.id, film:film.name, blob, done:false};
+  photos.push(p); await put(p); savePrefs();
+  if(inRoll().length >= roll.size) await finishRoll(); else render();
+}
+
+async function shoot(){
+  if(busy) return;
+  if(!stream) return startCamera();
+  if(!wound){
+    const box = $('leverbox'); box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+    return;
+  }
+  busy = true; render();
+  const track = stream.getVideoTracks()[0];
+  try{
+    if(timer) for(let i=3;i>0;i--){ $('countdown').textContent = i; await sleep(1000); }
+    $('countdown').textContent = '';
+    if(flash){
+      if(track.getCapabilities?.().torch){ await track.applyConstraints({advanced:[{torch:true}]}); await sleep(350); }
+      else { $('flashfx').style.opacity = 1; await sleep(350); }
+    }
+    navigator.vibrate?.(30);
+    if(video.videoWidth){
+      clickSound();
+      const id = roll.id;
+      await expose(video, video.videoWidth, video.videoHeight, facing==='user');
+      wound = roll.id !== id; // roll baru sudah terkokang
+      savePrefs();
+    }
+    $('flashfx').animate([{opacity:.9},{opacity:0}], 200);
+  }finally{
+    $('flashfx').style.opacity = 0;
+    if(flash && track.getCapabilities?.().torch) track.applyConstraints({advanced:[{torch:false}]}).catch(()=>{});
+    busy = false; render();
+  }
+}
+
+async function finishRoll(){
+  const list = inRoll();
+  if(!list.length) return;
+  for(const p of list){ p.done = true; await put(p); }
+  roll = {id:Date.now(), size:+$('size').value}; wound = true;
+  savePrefs(); render(); openGallery(list.map(p => p.id));
+}
+
+/* ---------- tampilan ---------- */
+function render(){
+  const n = inRoll().length;
+  const num = String(n).padStart(2,'0');
+  if($('num').textContent !== num){ $('num').textContent = num; $('num').classList.remove('spin'); void $('num').offsetWidth; $('num').classList.add('spin'); }
+  $('max').textContent = '/' + roll.size;
+  $('leverbox').classList.toggle('need', !wound);
+  $('hint').textContent = wound ? 'Siap jepret' : 'Geser tuas untuk kokang →';
+  $('wind').disabled = wound || busy;
+  $('shutter').classList.toggle('locked', !wound);
+  $('size').value = roll.size;
+  $('size').disabled = n>0 || busy;
+  $('develop').disabled = !n || busy;
+  $('shutter').disabled = $('import').disabled = $('flip').disabled = busy;
+  [...$('films').children].forEach((b,i) => {
+    b.setAttribute('aria-pressed', FILMS[i]===film);
+    b.disabled = busy || (n>0 && FILMS[i]!==film); // satu roll = satu jenis film
+  });
+}
+let urls = [];
+function openGallery(fresh=[]){
+  urls.forEach(URL.revokeObjectURL); urls = [];
+  const list = photos.filter(p => p.done).reverse();
+  $('empty').hidden = !!list.length;
+  $('grid').replaceChildren(...list.map(p => {
+    const b = document.createElement('button'), i = new Image(), u = URL.createObjectURL(p.blob);
+    urls.push(u); i.src = u; i.alt = 'Foto ' + p.film;
+    if(fresh.includes(p.id)) i.className = 'develop';
+    b.append(i);
+    b.onclick = () => { current = p; $('big').src = u; $('info').textContent = `${p.film} · ${new Date(p.id).toLocaleDateString('id-ID')}`; $('detail').showModal(); };
+    return b;
+  }));
+  if(!$('gallery').open) $('gallery').showModal();
+}
+
+FILMS.forEach(f => {
+  const b = document.createElement('button');
+  b.className = 'film'; b.style.setProperty('--c', f.col);
+  b.innerHTML = `<b></b><span>${f.name}<small>${f.note}</small></span>`;
+  b.onclick = () => { film = f; savePrefs(); render(); };
+  $('films').append(b);
+});
+const toggle = (id, fn) => $(id).onclick = () => $(id).setAttribute('aria-pressed', fn());
+toggle('flash', () => flash = !flash);
+toggle('timer', () => timer = !timer);
+toggle('stamp', () => stamp = !stamp);
+$('start').onclick = startCamera;
+$('shutter').onclick = shoot;
+$('wind').oninput = e => {
+  if(+e.target.value < 95) return;
+  wound = true; e.target.value = 0; windSound(); navigator.vibrate?.([15,30,15]); savePrefs(); render();
+};
+$('wind').onchange = e => e.target.value = 0;
+$('flip').onclick = () => { facing = facing==='user' ? 'environment' : 'user'; startCamera(); };
+$('size').onchange = e => { roll.size = +e.target.value; savePrefs(); render(); };
+$('album').onclick = () => openGallery();
+$('develop').onclick = () => { if(confirm('Cuci sekarang? Sisa frame di roll ini hangus.')) finishRoll(); };
+$('import').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if(!f || busy) return;
+  busy = true; render();
+  try{
+    const bmp = await createImageBitmap(f);
+    await expose(bmp, bmp.width, bmp.height, false);
+  }catch(err){ alert('Foto ini tidak bisa dibaca. Coba JPG atau PNG.'); }
+  busy = false; render();
+};
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+$('del').onclick = async () => {
+  if(!confirm('Hapus foto ini?')) return;
+  await store(s => s.delete(current.id));
+  photos = photos.filter(p => p!==current);
+  $('detail').close(); openGallery();
+};
+$('save').onclick = async () => {
+  const file = new File([current.blob], `gulung-${current.id}.jpg`, {type:'image/jpeg'});
+  if(navigator.canShare?.({files:[file]})){
+    try{ await navigator.share({files:[file]}); return; }catch(e){ if(e.name==='AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = $('big').src; a.download = file.name; a.click();
+};
+
+(async () => {
+  try{
+    const s = JSON.parse(localStorage.getItem('gulung'));
+    if(s){ wound = s.wound !== false; roll = s.roll; film = FILMS.find(f => f.id===s.film) || film; }
+  }catch(e){}
+  db = await openDB();
+  if(db) photos = await new Promise(r => { const q = db.transaction('p').objectStore('p').getAll(); q.onsuccess = () => r(q.result); q.onerror = () => r([]); });
+  render(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
